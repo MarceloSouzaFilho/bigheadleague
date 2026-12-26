@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "id": "character-001",
+      "name": "Bolt",
+      "active": true,
+      "appearance": {
+        "body": "classic",
+        "head": "standard",
+        "uniform": "stripes",
+        "hair": "spiky",
+        "beard": "none",
+        "eyes": "determined",
+        "skinColor": "#ffbd74",
+        "eyeColor": "#191433",
+        "hairColor": "#342b61",
+        "beardColor": "#342b61",
+        "primaryColor": "#2165ff",
+        "secondaryColor": "#fffaf0",
+        "shortsColor": "#40365b",
+        "socksColor": "#fffaf0",
+        "bootsColor": "#2165ff"
+      },
+      "attributes": {
+        "speed": 5,
+        "kick": 5,
+        "jump": 5
+      }
+    },
+    {
+      "id": "character-002",
+      "name": "Ember",
+      "active": true,
+      "appearance": {
+        "body": "classic",
+        "head": "standard",
+        "uniform": "stripes",
+        "hair": "curly",
+        "beard": "none",
+        "eyes": "determined",
+        "skinColor": "#cf7346",
+        "eyeColor": "#191433",
+        "hairColor": "#72243e",
+        "beardColor": "#72243e",
+        "primaryColor": "#ff3544",
+        "secondaryColor": "#fffaf0",
+        "shortsColor": "#40365b",
+        "socksColor": "#fffaf0",
+        "bootsColor": "#ff3544"
+      },
+      "attributes": {
+        "speed": 5,
+        "kick": 5,
+        "jump": 5
+      }
+    },
+    {
+      "name": "Ragnar",
+      "active": true,
+      "attributes": {
+        "speed": 8,
+        "kick": 8,
+        "jump": 8
+      },
+      "appearance": {
+        "body": "classic",
+        "head": "standard",
+        "uniform": "stripes",
+        "hair": "long",
+        "beard": "goatee",
+        "eyes": "angry",
+        "skinColor": "#f7d3bb",
+        "eyeColor": "#2359d7",
+        "hairColor": "#ffbd74",
+        "beardColor": "#ffbd74",
+        "primaryColor": "#342b61",
+        "secondaryColor": "#fffaf0",
+        "shortsColor": "#40365b",
+        "socksColor": "#fffaf0",
+        "bootsColor": "#982bba"
+      },
+      "id": "0dce615c-3282-45a9-831e-4bd2b981da7b"
+    },
+    {
+      "name": "Pelé",
+      "active": true,
+      "attributes": {
+        "speed": 10,
+        "kick": 10,
+        "jump": 10
+      },
+      "appearance": {
+        "body": "classic",
+        "head": "standard",
+        "uniform": "stripes",
+        "hair": "short",
+        "beard": "none",
+        "eyes": "normal",
+        "skinColor": "#3e1e23",
+        "eyeColor": "#0a0300",
+        "hairColor": "#101010",
+        "beardColor": "#101010",
+        "primaryColor": "#f4cc1a",
+        "secondaryColor": "#1b6b0b",
+        "shortsColor": "#2165ff",
+        "socksColor": "#ffffff",
+        "bootsColor": "#101010"
+      },
+      "id": "53048343-0b54-4e19-a887-64aacf291bbf"
+    }
+  ]
+}

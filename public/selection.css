@@ -1,0 +1,64 @@
+#screen.selecting {
+  background:linear-gradient(#170e38ef,#4a2467ed 52%,#201745);
+  gap:1.4cqw;
+  font:900 1.55cqw/1.15 monospace;
+  text-transform:uppercase;
+}
+.selecting h2 {margin:0;text-align:center}
+.selecting h2 canvas {height:5cqw}
+.selecting article,.selecting footer {display:flex;align-items:center;gap:2cqw}
+.selecting article>canvas {width:10cqw;transform:rotate(-9deg)}
+.selecting section {
+  --team:#54d9ff;
+  display:grid;
+  grid-template-columns:14cqw 1fr;
+  width:38cqw;
+  padding:1.1cqw;
+  background:linear-gradient(125deg,#244782,#19173f 65%);
+  border:.4cqw solid #7560a0;
+  box-shadow:0 .5cqw #15102d;
+}
+.selecting section+canvas+section {--team:#ff8d99;background:linear-gradient(235deg,#882548,#19173f 65%)}
+.selecting section.current {border-color:var(--gold)}
+.selecting section strong {color:var(--team);letter-spacing:.15em}
+.selecting section b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 2.6cqw system-ui;min-width:0}
+.selecting section canvas {grid-area:1/1/6/2;width:100%;align-self:center}
+.selecting section div {display:grid;grid-template-columns:6cqw 1fr 2.5cqw;align-items:center;text-align:right;gap:.6cqw}
+.selecting i {
+  height:1.25cqw;
+  background:linear-gradient(to right,var(--team) var(--points),#0d0924 var(--points));
+  mask:repeating-linear-gradient(90deg,#000 0 8%,transparent 8% 10%);
+}
+.selecting nav {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,8cqw);
+  width:94%;
+  justify-content:center;
+  gap:1.6cqw;
+  padding:1.5cqw;
+  max-height:13cqw;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#screen.selecting button {font:inherit;text-transform:uppercase;width:auto;min-height:5cqw;padding:.8cqw 2cqw 1.2cqw}
+#screen.selecting nav button {padding:0;min-height:0;height:9.6cqw}
+#screen.selecting nav canvas {height:100%}
+.selecting button[aria-pressed=true] {background:#836039;outline:.42cqw solid var(--gold);outline-offset:.14cqw}
+.selecting button.primary {color:var(--ink)}
+main:has(.selecting) aside {display:none}
+@media(orientation:portrait) {
+  #field:has(.selecting) {aspect-ratio:auto;min-height:max(100dvh,148vw)}
+  #screen.selecting {font-size:3.1cqw;gap:4cqw}
+  .selecting h2 canvas {height:8cqw}
+  .selecting article {position:relative;gap:3cqw}
+  .selecting article>canvas {position:absolute;left:50%;translate:-50%;width:14cqw;z-index:1}
+  .selecting section {display:flex;flex-direction:column;align-items:center;width:46cqw;padding:2cqw;gap:1cqw}
+  .selecting section canvas {width:27cqw}
+  .selecting section b {max-width:100%;font-size:4.5cqw}
+  .selecting section div {width:100%;grid-template-columns:11cqw 1fr 5cqw}
+  .selecting i {height:2.5cqw}
+  .selecting nav {grid-template-columns:repeat(auto-fit,15cqw);max-height:36cqw;gap:3cqw}
+  #screen.selecting nav button {height:17cqw}
+  .selecting footer {flex-wrap:wrap;justify-content:center;width:90%;gap:3cqw}
+  #screen.selecting footer button {min-height:12cqw;width:42cqw}
+}

@@ -1,0 +1,8 @@
+{
+  "body": ["classic", "athletic"],
+  "head": ["standard", "square"],
+  "uniform": ["stripes", "sash", "hoops"],
+  "hair": ["spiky", "curly", "bald", "short", "medium", "long", "mohawk", "swept"],
+  "beard": ["none", "trim", "full", "goatee", "mustache", "extended"],
+  "eyes": ["determined", "normal", "angry", "relaxed", "wide"]
+}

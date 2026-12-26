@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Character Studio · Big Head League</title>
+  <link rel="stylesheet" href="./editor.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header><strong>BIG HEAD <em>LEAGUE</em></strong><a href="/" target="_blank" rel="noopener">Play game ↗</a></header>
+  <main>
+    <p id="notice" role="status"></p>
+    <section id="setup" class="filters">
+      <div>
+        <h1>Character Studio</h1>
+        <p>To edit and save characters, run <code>node server.js --admin</code> in the big-head-league folder.</p>
+      </div>
+      <a href="http://127.0.0.1:4175/admin/characters">Open local editor ↗</a>
+    </section>
+    <section id="list" hidden>
+      <div class="bar"><div><small>LOCAL CATALOG</small><h1>Character Studio</h1></div>
+        <div class="actions"><button id="export">Export</button><button id="import">Import</button>
+          <input type="file" accept=".json" hidden><button class="primary" id="new">+ New character</button></div>
+      </div>
+      <div class="filters">
+        <label>Find by name<input type="search" placeholder="Search roster"></label>
+        <label>Status<select id="status"><option value="">All</option><option>Active</option><option>Inactive</option></select></label>
+        <label>Sort by<select id="sort"><option>Name</option><option>Speed</option><option>Kick</option><option>Jump</option><option>Total</option></select></label>
+      </div>
+      <p id="count"></p>
+      <div id="rows"></div>
+    </section>
+    <form hidden>
+      <div class="bar"><h1 id="heading"></h1><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save character</button></div></div>
+      <div class="layout">
+        <aside>
+          <div class="stage"><canvas width="300" height="360" aria-label="Character preview"></canvas></div>
+          <div class="actions"><select id="pose" aria-label="Animation"><option>Idle</option><option>Run</option><option>Jump</option><option>Kick</option><option value="goal">Celebration</option></select>
+          <button type="button" id="flip">Flip ↔</button></div>
+          <h2>Attributes <output></output></h2><div id="stats"></div>
+        </aside>
+        <div>
+          <fieldset><legend>Profile</legend>
+            <label>Name<input id="name" maxlength="24" required></label>
+            <label><input id="active" type="checkbox"> Active in game<br>
+              <small>Only active characters appear in character select.</small>
+            </label>
+            <code id="id"></code>
+          </fieldset>
+          <fieldset id="styles"><legend>Appearance</legend></fieldset>
+          <fieldset id="palette"><legend>Colors</legend></fieldset>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script type="module">
+    if (location.protocol === 'file:') {
+      document.querySelector('header a').href='../Big-Head-League.html'
+    } else {
+      try {
+        await import('./editor.js')
+        document.querySelector('#setup').hidden=true
+        document.querySelector('#list').hidden=false
+      } catch {
+        document.querySelector('#notice').textContent='Editor unavailable. Check the local server.'
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Big Head League</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="selection.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <section id="field">
+      <canvas width="960" height="540" aria-hidden="true"></canvas>
+      <div id="hud" hidden><span id="blue"></span><time></time><span id="red"></span></div>
+      <div id="call" role="status"></div>
+      <div id="screen"></div>
+      <div id="tools"></div>
+    </section>
+    <nav id="pad" hidden></nav>
+    <aside></aside>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
