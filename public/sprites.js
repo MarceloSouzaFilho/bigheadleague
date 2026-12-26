@@ -39,7 +39,7 @@ function tint(base,to,k) {
   return '#'+result.toString(16).padStart(6,'0')
 }
 
-function head(r,a,happy,sad,t) {
+function head(r,a,happy,sad,face) {
   const skin=a.skinColor, shade=tint(skin,'#9a2344',.46), lit=tint(skin,'#fff4c2',.37)
   const square=a.head==='square'
   const path=(color,points)=>paint(r,color,points)
@@ -66,12 +66,36 @@ function head(r,a,happy,sad,t) {
     r(16,11,5,1,lit)
     r(17,10,7,1,lit)
   }
-  eyes(r,a,happy,sad,t)
+  eyes(r,a,happy,sad,face)
   beard(r,a)
-  if(happy) {
+  if(face==='kick'||face==='roar') {
+    r(23,29,11,4)
+    r(25,28,7,6)
+    r(24,29,9,1,white)
+    r(26,32,5,2,'#ff6479')
+  } else if(face==='guard') {
+    r(21,28,3,2)
+    r(23,29,3,2)
+    r(25,30,8,2)
+    r(24,30,4,1,white)
+    r(19,27,2,1,lit)
+  } else if(face==='wink'||face==='smile') {
+    r(21,28,12,3)
+    r(23,30,9,2)
+    r(25,32,6,1)
+    r(22,29,10,1,white)
+    r(24,30,7,1,white)
+    r(17,27,4,1,'#ff8776')
+    r(35,27,3,1,'#ff8776')
+  } else if(face==='sigh') {
+    r(28,29,5,4)
+    r(29,30,3,2,'#ed7784')
+    r(29,30,2,1,white)
+  } else if(happy) {
+    r(22,28,13,3)
     r(23,29,11,3)
     r(25,31,7,3)
-    r(24,29,9,1,white)
+    r(23,29,11,1,white)
     r(26,32,5,1,'#ff6479')
   } else if(sad) {
     r(25,30,7,1)
@@ -91,14 +115,16 @@ function head(r,a,happy,sad,t) {
   }
 }
 
-function eyes(r,a,happy,sad,t) {
+function eyes(r,a,happy,sad,face) {
   const style=a.eyes, iris=a.eyeColor
   const sparkle=tint(iris,'#98edff',.48)
   for(const near of [true,false]) {
     const x=near?16:30, w=near?12:8
-    const closed=happy||sad||t%4.5>4.38
-    const slope=style==='angry'?5:style==='determined'?3:style==='normal'?1:0
-    const upper=style==='wide'?18:style==='relaxed'?22:20
+    const wink=face==='wink'&&near
+    const guard=face==='guard'
+    const closed=happy||sad||wink||face==='sigh'||face==='blink'
+    const slope=guard?(near?1:2):face==='kick'||face==='roar'||style==='angry'?5:style==='determined'?3:style==='normal'?1:0
+    const upper=guard?22:style==='wide'?18:style==='relaxed'?22:20
     if(!closed) {
       r(x+1,upper,w-2,27-upper)
       r(x,upper+1,w,5-(upper-20))
@@ -108,17 +134,26 @@ function eyes(r,a,happy,sad,t) {
       r(i+1,upper+1,3,24-upper)
       r(i+1,25,3,1,sparkle)
       if(near) r(x-1,upper,3,1)
+    } else if(wink||happy) {
+      r(x,23,w,2)
+      r(x+2,21,w-4,2)
+      r(x+3,20,w-6,1)
+      r(x+3,23,w-6,2,a.skinColor)
+      if(wink) {
+        r(x-2,22,3,1)
+        r(x-1,25,3,1)
+      }
     } else {
       r(x+1,23,w-2,2)
       r(x,24,w,1)
-      if(happy) r(x+2,22,w-4,1)
+      if(sad) r(x+2,25,2,3,'#7dd9ff')
     }
     for(let j=0;j<w;j++) {
       const s=near?j:w-1-j
       const h=Math.floor(s*slope/(w-1))
-      const y=style==='relaxed'?19:style==='wide'?15:16
+      const y=guard?(near?17:19):style==='relaxed'?19:style==='wide'?15:16
       r(x+j,sad?19-Math.floor(s*3/w):y+h,1,s===0?1:2)
-      if(!closed&&slope>1) r(x+j,upper-1+Math.floor(h*.65),1,2)
+      if(!closed&&!guard&&slope>1) r(x+j,upper-1+Math.floor(h*.65),1,2)
     }
     if(!closed) {
       const dot=x+w-(near?7:5)
@@ -244,6 +279,55 @@ function hair(r,a) {
   }
 }
 
+// Um gesto de cada vez. A ação física substitui a expressão de repouso no mesmo quadro.
+function performancePose(character,t,idle) {
+  let seed=0
+  for(const ch of character.id??'') seed=(seed*31+ch.charCodeAt(0))>>>0
+  const {hair,eyes}=character.appearance
+  const gesture=hair==='spiky'?'wink':hair==='curly'?'guard':
+    eyes==='angry'||hair==='mohawk'?'roar':eyes==='relaxed'||hair==='long'?'sigh':
+    ['wink','guard','roar','sigh'][seed%4]
+  const period=3.3+(seed%11)*.09
+  const time=t%period
+  const breath=Math.sin(t*(4+(seed%9)*.17))
+  const offset=gesture==='guard'?.99:.58
+  const beat=time-offset-(seed%5)*.04
+  const pulse=idle&&beat>0&&beat<1.04?Math.min(1,beat*4,(1.04-beat)*3.5):0
+  const active=pulse>.65
+  const prepare=idle&&beat>-.16&&beat<0
+  const blink=idle&&time>period-.27&&time<period-.14
+  const nod=gesture==='guard'||gesture==='sigh'?1:-1
+  const bob=prepare?-nod:active?nod:Math.round(breath*.75)
+  const lean=idle?Math.round(pulse*(gesture==='wink'?-1:1)):0
+  return {gesture,pulse,active,blink,bob,lean,beat}
+}
+
+// Desloca só as pontas. O atraso é analítico para manter a pose em pausas e saltos de quadro.
+function flowingBrush(r,wind,back=false,root=13) {
+  if(!wind) return r
+  return (x,y,w,h,color)=>{
+    for(let row=y;row<y+h;row++) {
+      const distance=back?Math.max(0,row-21)/19:Math.max(0,root-row)/root
+      const shift=Math.round(wind*distance)
+      r(x+shift,row,w,1,color)
+    }
+  }
+}
+
+function hairDrift(style,t,pose,run,air,kick,vy) {
+  const strength=style==='short'?.95:style==='curly'?1.4:2
+  const beat=pose.beat
+  let wave=Math.sin(4*t-.55)
+  if(run) wave=-.64+.36*Math.sin(t*14)
+  else if(air) wave=vy<0?-.9:.85
+  else if(kick) wave=-1
+  else if(beat>-.14&&beat<1.43) {
+    wave=beat<.13?-.75:beat<.42?1:beat<.85?.4:beat<1.12?-.92:.48
+    if(pose.gesture==='guard'||pose.gesture==='sigh') wave*=-1
+  }
+  return t===0?0:Math.round(wave*strength)
+}
+
 export function player(c,p,side,t,scale,mood) {
   const r=brush(c), a=p.character.appearance
   const happy=mood==='win'||mood==='goal', sad=mood==='loss'
@@ -251,7 +335,14 @@ export function player(c,p,side,t,scale,mood) {
   const run=!mood&&!air&&Math.abs(p.vx)>20
   const phase=Math.floor(t*14)%6
   const stride=run?[0,3,5,0,-3,-5][phase]:0
-  const bob=sad?2:run?-(phase%3===2):Math.floor(t*2.6)%2
+  const idle=!mood&&!air&&!run&&!kick
+  const pose=performancePose(p.character,t,idle)
+  const {gesture,beat,pulse,active}=pose
+  const wind=hairDrift(a.hair,t,pose,run,air,kick,p.vy)
+  let face=kick?'kick':pose.blink?'blink':''
+  if(active) face=gesture
+  if(gesture==='wink'&&pulse>.38) face=beat>=.38&&beat<.59?'wink':'smile'
+  const bob=sad?2:run?-(phase%3===2):idle?pose.bob:0
   const hop=happy?Math.round(Math.abs(Math.sin(t*8))*(mood==='win'?7:4)):0
   const cloth=a.primaryColor, trim=a.secondaryColor, skin=a.skinColor
   const shade=tint(cloth,ink,.48), shine=tint(cloth,white,.42)
@@ -260,9 +351,10 @@ export function player(c,p,side,t,scale,mood) {
   c.scale(p.facing*scale,scale)
   c.translate(-24,0)
   if(a.hair==='long') {
-    paint(r,ink,'8,13 37,15 42,38 35,35 26,38 13,40 4,36 7,31 2,33')
-    paint(r,a.hairColor,'9,15 35,15 40,35 35,33 18,36 7,36 10,24 4,31')
-    r(7,25,2,8,tint(a.hairColor,white,.28))
+    const back=flowingBrush(r,wind,true)
+    paint(back,ink,'8,13 37,15 42,38 35,35 26,38 13,40 4,36 7,31 2,33')
+    paint(back,a.hairColor,'9,15 35,15 40,35 35,33 18,36 7,36 10,24 4,31')
+    back(7,25,2,8,tint(a.hairColor,white,.28))
   }
   for(const d of [-1,1]) {
     const shooting=kick&&d===1
@@ -308,13 +400,33 @@ export function player(c,p,side,t,scale,mood) {
     r(25,34,8,7,trim)
     r(27,37,3,2,shade)
   }
+  const raised=[]
   for(const d of [-1,1]) {
     const up=happy||air&&p.vy>0
-    const x=24+d*(up?17:12)+(run?-stride*d:0)
-    const y=up?29:sad?43:39
+    const lift=gesture==='wink'?(d<0?13:1):gesture==='guard'?(d>0?10:6):gesture==='roar'?8:-3
+    const reach=gesture==='sigh'?-2:lift>8?6:3
+    const x=24+d*(up?17:12+Math.round(reach*pulse))+(run?-stride*d:0)
+    const y=up?29:sad?43:39-Math.round(lift*pulse)
     const shoulder=24+d*8
-    r(Math.min(shoulder,x)-3,up?32:34,Math.abs(x-shoulder)+6,6)
-    r(Math.min(shoulder,x)-2,up?33:35,Math.abs(x-shoulder)+4,4,cloth)
+    if(pulse>0&&lift>3) {
+      // Manga inclinada e cotovelo dobrado. O punho passa à frente da bochecha.
+      for(let border=1;border>=0;border--) {
+        for(let j=0;j<=6;j++) {
+          const cx=shoulder+Math.round((x-shoulder)*j/6)
+          const cy=37-Math.round(pulse*4*j/6)
+          r(cx-2-border,cy-2-border,4+2*border,4+2*border,border?ink:j<4?cloth:skin)
+        }
+        const elbow=37-Math.round(pulse*4)
+        if(y<elbow) r(x-2-border,y,4+2*border,elbow-y+1,border?ink:skin)
+      }
+    } else {
+      r(Math.min(shoulder,x)-3,up?32:34,Math.abs(x-shoulder)+6,6)
+      r(Math.min(shoulder,x)-2,up?33:35,Math.abs(x-shoulder)+4,4,cloth)
+    }
+    if(y<35&&pulse>0) raised.push([x,y,d])
+    else fist(x,y,d)
+  }
+  function fist(x,y,d) {
     r(x-4,y-3,8,6)
     r(x-3,y-4,6,8)
     r(x-3,y-2,6,4,tint(skin,ink,.38))
@@ -329,8 +441,10 @@ export function player(c,p,side,t,scale,mood) {
   r(23,36,6,1,trim)
   r(24,37,4,1,trim)
   r(24,35,4,1,shade)
-  head(r,a,happy,sad,t)
-  hair(r,a)
+  c.translate(pose.lean,0)
+  head(r,a,happy,sad,face)
+  hair(flowingBrush(r,wind,false,a.hair==='short'?15:13),a)
+  for(const [x,y,d] of raised) fist(x-pose.lean,y,d)
   c.restore()
 }
 

@@ -45,3 +45,26 @@ Para acrescentar um estilo, desenhe primeiro sua silhueta em coordenadas inteira
 No primeiro estudo, as pontas do cabelo se confundiam com a torcida, as sobrancelhas tocavam a franja e os dois rostos tinham o mesmo sorriso. A revisão separou as áreas de pele, deslocou mechas, variou a luz dos cachos e recuou o olho distante. A gola em V, o polegar e a separação entre calção e meias reforçam a pose. O corte curto ficou rente à cabeça e o penteado lateral ganhou uma ponta elevada.
 
 Em telas pequenas, a barba curta e o cavanhaque perdem parte dos detalhes. Cores quase iguais reduzem o contraste entre as peças. A seleção de cores é livre. Antes de ampliar o catálogo, vale comparar novas opções no gramado e em um aparelho físico com brilho baixo.
+
+## Segunda rodada · Expressão e movimento
+
+Na [comparação de expressões de MapleStory](https://www.inven.co.kr/board/maple/2299/9060425), os mesmos traços permitem ler emoções diferentes. A [descrição técnica de um cliente independente](https://deepwiki.com/ryantpayton/MapleStory-Client/5.1-character-system) separa postura e expressão. A [discussão sobre sorrisos](https://forums.maplestory.nexon.net/discussion/20198/map-and-d-to-f4-instead-of-f3) motivou o teste do canto da boca junto à sobrancelha. Aqui, todos os desenhos e tempos são próprios.
+
+### Direção de atuação
+
+| Perfil | Gesto e sinal | Instante de referência |
+| --- | --- | --- |
+| Bolt | Abre o sorriso, ergue o punho de trás e fecha só o olho próximo por 210 ms | 1,10 s de um ciclo de 4,02 s |
+| Ember | Assume a guarda com punhos em alturas diferentes e levanta uma sobrancelha ao sorrir de lado | 1,60 s de um ciclo de 4,11 s |
+| Intenso | Cerra os dois punhos, aperta as sobrancelhas e grita | Do meio ao fim do primeiro segundo |
+| Tranquilo | Solta os braços e expira com olhos fechados e lábios arredondados | Do meio ao fim do primeiro segundo |
+
+O perfil usa os estilos já cadastrados. Espetado e cacheado priorizam piscadela e guarda. Depois vêm olhar bravo ou moicano para o grito, olhar relaxado ou cabelo longo para o suspiro. Nos demais casos o identificador escolhe um dos quatro gestos. O identificador também modula respiração, duração e início do gesto. Atletas podem compartilhar uma família de poses. O tempo local começa neutro e a ação da partida interrompe o gesto imediatamente. O chute ganha uma boca aberta, a vitória arqueia os olhos e a derrota mostra lágrimas.
+
+### Movimento secundário
+
+Antes da pose, o tronco prepara o movimento em sentido contrário. As pontas invertem a direção 130 ms depois do início do gesto e ainda oscilam após a volta do punho. A simulação visual usa o tempo absoluto recebido pelo desenho. A mesma postura pode ser inspecionada sem reproduzir os quadros anteriores.
+
+O penteado é desenhado em faixas de um pixel com desvio horizontal de até dois pixels. A raiz frontal permanece presa a partir da linha 13, ou 15 no corte curto. A massa traseira longa ganha mobilidade abaixo da linha 21. A faixa dos cachos continua alinhada à testa. O movimento responde à corrida, à subida, à queda e ao chute. O cabelo curto se move menos que as pontas longas.
+
+Na revisão, os cotovelos retos deram lugar a mangas inclinadas com punhos em primeiro plano. O sorriso foi encurtado para preservar a linha da mandíbula. Uma varredura da espera detectou um pixel fora da célula no cabelo espetado. Após ajustar o limite da raiz, 20.400 desenhos ficaram dentro da grade, combinando oito cabelos, cinco olhares, duas direções e 255 instantes a 60 Hz. Esse ensaio verifica os limites do desenho e não mede a taxa de quadros de um dispositivo.

@@ -1,5 +1,25 @@
 # Big Head League · Revisão dos personagens
 
+## Segunda rodada · Expressão e movimento
+
+[Comparação animada com f882890](idle.gif) · [Sequência dos quatro gestos](motion.png)
+
+O GIF de 800 × 576 coloca a versão anterior à esquerda e a revisão à direita. As duas colunas usam o mesmo tempo, sem a defasagem entre jogadores do menu. A duração de 4,15 s permite ver uma ocorrência de cada gesto. A cada repetição, o comparativo reinicia os dois relógios. Foram decodificados 64 quadros, incluindo a consolidação de quadros idênticos em intervalos de 50 ms. A prancha reúne 24 poses a 3× com o instante indicado em milissegundos. As duas peças usam exclusivamente os desenhos e a tipografia do jogo.
+
+### Referência e crítica
+
+A pesquisa de MapleStory passou pela [folha de poses de Kino](https://www.spriters-resource.com/pc_computer/maplestory/asset/22057/), pela [discussão sobre expressões no fórum da Nexon](https://forums.maplestory.nexon.net/discussion/20198/map-and-d-to-f4-instead-of-f3) e pelo [guia de estados de MapleStory Worlds](https://maplestoryworlds-creators.nexon.com/en/docs/?postId=686). O aspecto útil para o futebol foi comunicar intenção com uma mudança curta de expressão sem deslocar os pés. Uma boca isolada pode parecer confiante ou triste. O olhar e a postura ajudam a resolver a ambiguidade.
+
+No primeiro estudo, Bolt levantava o braço em ângulo reto e a boca tocava o contorno do rosto. A mão de Ember parecia separada da manga. A revisão inclinou os antebraços, reduziu o sorriso e abriu espaço para a boca de Jade no suspiro. Nas capturas do menu, a piscadela de Bolt e a guarda de Ember distinguem os jogadores mesmo com os braços erguidos ao mesmo tempo. O punho é a pista mais visível em tamanho reduzido. A movimentação das pontas do cabelo funciona como detalhe secundário.
+
+### Revalidação
+
+Com sprites.js 8B5C59A5, o comando de testes da primeira rodada passou em 32 de 32 casos. Os três novos testes em art.test.mjs verificam o fechamento de um ou dois olhos e a interrupção da piscadela por corrida, salto ou chute, a estabilidade das chuteiras por 4,5 s em oito estilos a 30 e 60 Hz e a mudança do perfil das pontas em quatro cortes. O teste de limites revelou um pixel fora da borda esquerda durante a inclinação de Bolt. A arte corrigiu a amplitude e a repetição passou sem alterar a expectativa.
+
+O relógio de cada personagem e a aparência determinam o gesto. Personagens do mesmo estilo podem compartilhar o gesto e ter ritmos diferentes. A simulação das cadências verifica poses coincidentes, sem medir o desempenho de um dispositivo físico.
+
+## Primeira rodada · Forma e acabamento
+
 [Comparação com a base 191f4eb](comparison.png) · [Prancha de componentes](showcase.png) · [Guia visual](guide.md)
 
 Os dois PNGs são composições originais da tipografia e do desenho por código do próprio jogo. A comparação repete o repouso em 0,15 s, com pivô nos pés, ampliação inteira de 6×, escala nativa e silhueta monocromática. A segunda prancha mostra Bolt e Ember com duas combinações fictícias para explorar outras paletas. Jade e Rush são rótulos da prancha e não alteram o catálogo. Cada linha de componentes varia uma escolha por vez.
