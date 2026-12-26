@@ -6,235 +6,332 @@ function brush(c) {
   }
 }
 
-// Coordenadas em pixels do sprite com pivô entre as chuteiras.
-export function player(c,p,side,t,scale,mood) {
-  const r=brush(c)
-  const a=p.character.appearance
-  const {primaryColor:cloth,hairColor:hair,skinColor:skin,secondaryColor:trim}=a
-  const [shade,light,shadow,shine]=palette(a)
-  const happy=mood==='win'||mood==='goal'
-  const sad=mood==='loss'
-  const kick=!mood&&p.kickTime>0
-  const air=!mood&&!p.grounded
-  const run=!mood&&!air&&Math.abs(p.vx)>20
-  const frame=Math.floor(t*14)%6
-  const stride=run?[0,3,5,0,-3,-5][frame]:0
-  const bob=sad?2:run?-(frame%3===2):Math.floor(t*2.6)%2
-  const hop=happy?Math.round(Math.abs(Math.sin(t*8))*(mood==='win'?7:4)):0
-  c.save()
-  c.translate(Math.round(p.x),Math.round(p.y)-hop*scale)
-  c.scale(p.facing*scale,scale)
-  if(a.hair==='long') {
-    r(-17,-41+bob,12,29)
-    r(-16,-39+bob,9,25,hair)
-    r(-15,-34+bob,2,18,shine)
+// Máscaras em degraus, sem antialias. Só os contornos fixos entram no cache.
+const masks=new Map()
+function paint(r,color,points) {
+  let spans=masks.get(points)
+  if(!spans) {
+    spans=[]
+    const vertices=points.split(' ').map(p=>p.split(',').map(Number))
+    const rows=vertices.map(p=>p[1])
+    for(let y=Math.min(...rows);y<Math.max(...rows);y++) {
+      const hits=[]
+      let [u,v]=vertices.at(-1)
+      for(const [x2,y2] of vertices) {
+        if((y2>y)!==(v>y)) hits.push(Math.round(u+(x2-u)*(y+.5-v)/(y2-v)))
+        u=x2
+        v=y2
+      }
+      hits.sort((a,b)=>a-b)
+      for(let i=0;i<hits.length;i+=2) {
+        if(hits[i+1]>hits[i]) spans.push([hits[i],y,hits[i+1]-hits[i]])
+      }
+    }
+    masks.set(points,spans)
   }
-  for (const dir of [-1,1]) {
-    const shooting=kick&&dir===1
-    const x=dir*(5+stride)+(shooting?9:0)
-    const y=shooting?-9:air?(p.vy<0&&dir>0?-5:-2):run&&stride*dir<0?-3:0
-    r(x-3,y-9,6,8)
-    r(x-2,y-8,4,5,a.socksColor)
-    r(x-2,y-7,4,1,cloth)
-    r(x-4,y-4,10,4)
-    r(x-3,y-5,6,2)
-    r(x-2,y-4,4,2,a.bootsColor)
-    r(x+2,y-3,3,1,white)
-    r(x-2,y-1,6,1,light)
-    if(shooting) r(5,-12,7,4)
+  for(const [x,y,w] of spans) r(x,y,w,1,color)
+}
+
+function tint(base,to,k) {
+  const v=parseInt(base.slice(1),16), w=parseInt(to.slice(1),16)
+  let result=0
+  for(const shift of [16,8,0]) result|=Math.round(((v>>shift)&255)*(1-k)+((w>>shift)&255)*k)<<shift
+  return '#'+result.toString(16).padStart(6,'0')
+}
+
+function head(r,a,happy,sad,t) {
+  const skin=a.skinColor, shade=tint(skin,'#9a2344',.46), lit=tint(skin,'#fff4c2',.37)
+  const square=a.head==='square'
+  const path=(color,points)=>paint(r,color,points)
+  path(ink,square?'9,14 15,8 34,8 40,13 40,30 36,35 15,35 9,29':'9,16 15,9 33,8 40,15 40,27 36,32 30,36 24,36 14,32 9,27')
+  path(shade,square?'10,15 16,9 33,9 39,14 39,30 35,34 16,34 10,29':'10,17 16,10 33,9 39,16 39,27 35,31 30,35 24,35 15,31 10,26')
+  path(skin,'15,15 30,10 37,14 39,19 39,26 35,31 30,34 25,34 20,31 16,25')
+  path(lit,'18,16 31,12 37,16 38,20 28,24 25,27 20,25')
+  path(lit,'30,26 38,23 38,27 34,30 32,30')
+  // Orelha, nariz e luz da maçã do rosto.
+  r(8,22,7,7)
+  r(10,28,6,2)
+  r(9,23,6,4,skin)
+  r(10,26,5,3,shade)
+  r(10,24,3,1,shade)
+  r(12,25,2,2,shade)
+  r(29,27,3,1,shade)
+  r(30,26,2,1,white)
+  r(18,27,5,1,lit)
+  r(17,28,2,1,shade)
+  r(20,28,1,1,shade)
+  if(a.hair==='bald'||a.hair==='mohawk') {
+    path(ink,'9,18 10,13 15,8 20,6 31,6 37,10 40,16 40,18')
+    path(skin,'10,18 11,14 16,9 21,7 31,7 36,11 39,16 39,18')
+    r(16,11,5,1,lit)
+    r(17,10,7,1,lit)
   }
-  r(-8,-11,17,5)
-  r(-7,-10,15,3,a.shortsColor)
-  r(-6,-10,2,3,trim)
-  r(5,-10,2,3,trim)
-  c.translate(0,bob)
-  if(a.body==='athletic') {
-    r(-10,-19,21,11)
-    r(-9,-18,19,9,shade)
-  }
-  r(-8,-20,17,11)
-  r(-7,-19,15,9,shade)
-  r(-4,-18,11,7,cloth)
-  if(a.uniform==='sash') {
-    for(let i=0;i<6;i++) r(i-3,-11-i,4,1,trim)
-  } else if(a.uniform==='hoops') {
-    r(-6,-15,13,2,trim)
-    r(-6,-12,13,1,trim)
+  eyes(r,a,happy,sad,t)
+  beard(r,a)
+  if(happy) {
+    r(23,29,11,3)
+    r(25,31,7,3)
+    r(24,29,9,1,white)
+    r(26,32,5,1,'#ff6479')
+  } else if(sad) {
+    r(25,30,7,1)
+    r(24,31,2,1)
+    r(31,31,2,1)
+  } else if(a.eyes==='angry') {
+    r(24,29,10,3)
+    r(25,30,8,1,white)
+  } else if(a.eyes==='relaxed'||a.eyes==='normal'||a.hair==='curly') {
+    r(25,30,6,1)
+    r(30,29,3,1)
   } else {
-    r(-3,-15,2,4,light)
-    r(4,-15,2,4,trim)
+    r(22,29,3,1)
+    r(24,30,9,2)
+    r(32,29,2,1)
+    r(25,30,6,1,white)
+  }
+}
+
+function eyes(r,a,happy,sad,t) {
+  const style=a.eyes, iris=a.eyeColor
+  const sparkle=tint(iris,'#98edff',.48)
+  for(const near of [true,false]) {
+    const x=near?16:30, w=near?12:8
+    const closed=happy||sad||t%4.5>4.38
+    const slope=style==='angry'?5:style==='determined'?3:style==='normal'?1:0
+    const upper=style==='wide'?18:style==='relaxed'?22:20
+    if(!closed) {
+      r(x+1,upper,w-2,27-upper)
+      r(x,upper+1,w,5-(upper-20))
+      r(x+1,upper+1,w-2,25-upper,white)
+      const i=x+w-(near?8:6)
+      r(i,upper+1,5,25-upper,iris)
+      r(i+1,upper+1,3,24-upper)
+      r(i+1,25,3,1,sparkle)
+      if(near) r(x-1,upper,3,1)
+    } else {
+      r(x+1,23,w-2,2)
+      r(x,24,w,1)
+      if(happy) r(x+2,22,w-4,1)
+    }
+    for(let j=0;j<w;j++) {
+      const s=near?j:w-1-j
+      const h=Math.floor(s*slope/(w-1))
+      const y=style==='relaxed'?19:style==='wide'?15:16
+      r(x+j,sad?19-Math.floor(s*3/w):y+h,1,s===0?1:2)
+      if(!closed&&slope>1) r(x+j,upper-1+Math.floor(h*.65),1,2)
+    }
+    if(!closed) {
+      const dot=x+w-(near?7:5)
+      r(dot,Math.min(23,upper+2),2,2,'#ffffff')
+      r(dot+2,25,1,1,sparkle)
+    }
+  }
+}
+
+function beard(r,a) {
+  const b=a.beard, base=a.beardColor
+  if(b==='none') return
+  const dark=tint(base,ink,.5), light=tint(base,white,.32)
+  if(b==='mustache'||b==='goatee') {
+    paint(r,dark,'18,29 25,28 29,29 33,28 38,30 35,31 28,29 22,31 18,31')
+    r(23,28,5,1,base)
+    r(32,28,3,1,base)
+    if(b==='mustache') return
+    r(25,32,7,3,dark)
+    r(27,33,4,3,base)
+    r(28,33,1,2,light)
+    return
+  }
+  paint(r,dark,'13,26 17,26 21,30 27,33 32,33 39,27 37,32 31,36 23,36 15,32')
+  r(17,30,3,2,base)
+  r(20,32,3,2,base)
+  r(26,34,6,1,base)
+  if(b==='trim') {
+    r(18,30,3,1,light)
+    r(23,32,2,1,base)
+    r(27,33,3,1,light)
+    return
+  }
+  paint(r,base,'15,27 19,30 25,32 32,32 38,28 37,32 32,37 23,37 16,33')
+  r(21,28,6,2,base)
+  r(31,28,5,2,base)
+  r(24,33,3,1,light)
+  r(28,34,2,1,light)
+  if(b==='extended') {
+    paint(r,dark,'18,33 35,33 34,37 29,41 24,39')
+    paint(r,base,'21,33 33,33 29,39')
+    r(26,34,2,3,light)
+  }
+}
+
+function hair(r,a) {
+  const style=a.hair, base=a.hairColor
+  const dark=tint(base,ink,.48), gloss=tint(base,'#c4baff',.36), rim=tint(base,'#ffe6bb',.69)
+  const path=(color,points)=>paint(r,color,points)
+  if(style==='bald') return
+  if(style==='spiky') {
+    path(ink,'12,27 3,19 8,19 1,10 11,12 3,4 17,7 11,0 24,4 30,1 30,4 42,2 38,8 45,9 39,13 41,18 34,13 29,13 29,17 22,13 17,15 16,25')
+    path(dark,'12,25 6,20 11,20 4,12 14,14 7,6 21,11 37,9 39,15 32,11 28,15 22,11 15,16 14,23')
+    path(base,'7,13 15,15 8,6 20,9 15,2 24,6 28,3 28,6 39,4 35,9 42,10 37,12 35,10 28,11 28,14 23,11 15,15 13,21')
+    path(gloss,'11,8 21,11 18,5 24,9 28,5 27,10 36,7 33,11 26,10 22,12 17,12')
+    r(15,10,4,1,rim)
+    r(22,8,2,1,rim)
+    r(29,9,4,1,rim)
+    r(8,14,5,1,gloss)
+    r(7,13,2,1,gloss)
+    r(31,6,5,1,gloss)
+    r(14,16,2,2,gloss)
+    return
+  }
+  if(style==='curly') {
+    for(const [x,y] of [[5,12],[6,7],[11,4],[17,1],[24,2],[31,3],[35,8],[22,5],[14,7]]) {
+      r(x+2,y,7,11)
+      r(x,y+2,11,7)
+      r(x+1,y+1,9,9,dark)
+      r(x+2,y+1,7,7,base)
+      r(x+1,y+3,8,3,base)
+      r(x+3,y+2,x%3+2,2,y>7?base:gloss)
+      r(x+2,y+3,2,3,gloss)
+      if(y<6&&x!==31) r(x+4,y+2,2,1,rim)
+      r(x+5,y+6,3,2,dark)
+    }
+    path(ink,'8,14 36,11 41,12 40,16 28,15 11,19')
+    path(a.primaryColor,'10,15 34,12 39,13 39,15 28,14 11,18')
+    r(13,15,9,1,white)
+    r(24,14,10,1,white)
+    return
+  }
+  if(style==='mohawk') {
+    path(ink,'9,16 12,7 18,9 19,2 25,5 31,0 36,5 35,12 28,16 17,13')
+    path(base,'11,14 13,9 20,11 20,4 26,8 31,2 34,5 33,11 28,14 18,12')
+    path(gloss,'19,11 22,7 25,10 31,4 29,10 26,12')
+    r(29,7,2,2,rim)
+    return
+  }
+  if(style==='short') {
+    path(ink,'8,22 8,13 14,8 20,6 34,6 39,10 39,15 18,15 14,23')
+    path(dark,'9,21 9,13 15,9 22,7 33,7 38,11 38,14 17,14 13,22')
+    path(base,'10,16 11,12 18,8 33,7 38,11 37,12 18,12')
+    r(17,10,12,1,gloss)
+    r(20,9,7,1,rim)
+    r(10,18,5,1,gloss)
+    r(10,20,3,1,gloss)
+    return
+  }
+  path(ink,'8,22 6,15 10,8 18,4 30,4 38,8 41,15 38,18 33,14 26,16 20,14 15,18 14,24')
+  path(dark,'9,21 8,15 11,9 19,5 30,5 37,9 39,15 34,12 18,13 13,22')
+  path(base,'9,17 11,10 20,5 30,5 36,9 38,13 31,11 26,13 20,11')
+  path(gloss,'11,13 17,7 23,7 20,9 31,7 36,11 28,10 24,12 21,10')
+  r(16,9,5,1,rim)
+  r(26,8,3,1,rim)
+  if(style==='swept') {
+    path(ink,'9,13 20,3 42,0 35,9 18,13 4,22')
+    path(base,'10,13 21,4 40,1 34,8 18,12 7,18')
+    path(gloss,'14,10 22,5 36,3 30,6 23,7 8,17')
+    r(23,5,7,1,rim)
+    path(ink,'12,12 36,7 29,15 23,18 21,15 11,21')
+    path(base,'12,13 35,7 23,16 23,13 12,19')
+    path(gloss,'12,17 19,10 24,12 30,9 24,14 22,12')
+  } else if(style==='medium') {
+    path(dark,'7,14 35,10 41,20 34,15 30,18 25,13 21,19 20,15 14,26 13,20 5,24')
+    path(base,'8,14 35,10 39,17 34,13 30,16 25,11 15,21 16,16 7,21')
+    r(12,15,5,1,gloss)
+  } else {
+    path(base,'9,14 22,7 16,17 14,26 11,22 10,30 7,20')
+    r(9,14,2,8,gloss)
+    r(12,13,2,4,rim)
+    path(dark,'25,8 35,9 40,15 35,13 30,19')
+  }
+}
+
+export function player(c,p,side,t,scale,mood) {
+  const r=brush(c), a=p.character.appearance
+  const happy=mood==='win'||mood==='goal', sad=mood==='loss'
+  const kick=!mood&&p.kickTime>0, air=!mood&&!p.grounded
+  const run=!mood&&!air&&Math.abs(p.vx)>20
+  const phase=Math.floor(t*14)%6
+  const stride=run?[0,3,5,0,-3,-5][phase]:0
+  const bob=sad?2:run?-(phase%3===2):Math.floor(t*2.6)%2
+  const hop=happy?Math.round(Math.abs(Math.sin(t*8))*(mood==='win'?7:4)):0
+  const cloth=a.primaryColor, trim=a.secondaryColor, skin=a.skinColor
+  const shade=tint(cloth,ink,.48), shine=tint(cloth,white,.42)
+  c.save()
+  c.translate(Math.round(p.x),Math.round(p.y)-(52+hop)*scale)
+  c.scale(p.facing*scale,scale)
+  c.translate(-24,0)
+  if(a.hair==='long') {
+    paint(r,ink,'8,13 37,15 42,38 35,35 26,38 13,40 4,36 7,31 2,33')
+    paint(r,a.hairColor,'9,15 35,15 40,35 35,33 18,36 7,36 10,24 4,31')
+    r(7,25,2,8,tint(a.hairColor,white,.28))
+  }
+  for(const d of [-1,1]) {
+    const shooting=kick&&d===1
+    const x=shooting?40:24+d*(6+stride)
+    const y=shooting?43:air?(p.vy<0&&d>0?47:50):run&&stride*d<0?49:52
+    r(x-4,y-11,7,10)
+    r(x-3,y-9,5,6,a.socksColor)
+    r(x-3,y-7,5,1,cloth)
+    r(x-4,y-5,8,5)
+    r(x-4,y-3,11,3)
+    r(x-3,y-4,6,3,a.bootsColor)
+    r(x+2,y-2,4,1,a.bootsColor)
+    r(x,y-4,2,1,white)
+    r(x-2,y-2,3,1,trim)
+    if(shooting) {
+      r(30,40,8,4)
+      r(31,41,6,2,a.socksColor)
+    }
+  }
+  paint(r,ink,'15,39 33,39 35,46 26,46 24,44 22,46 13,46')
+  r(15,41,18,3,a.shortsColor)
+  r(14,44,8,1,a.shortsColor)
+  r(26,44,8,1,a.shortsColor)
+  r(16,42,2,3,trim)
+  r(30,42,2,3,trim)
+  c.translate(0,bob)
+  const broad=a.body==='athletic'?2:0
+  r(15-broad,32,19+broad*2,10)
+  r(16-broad,33,17+broad*2,8,shade)
+  r(18,34,14,7,cloth)
+  r(17,35,2,5,shine)
+  if(a.uniform==='sash') paint(r,trim,'17,41 27,34 32,34 22,41')
+  if(a.uniform==='hoops') {
+    r(17,36,16,2,trim)
+    r(17,39,16,2,trim)
+  }
+  if(a.uniform==='stripes') {
+    r(20,34,2,7,trim)
+    r(29,34,2,7,trim)
+    r(24,36,2,5,shine)
+  }
+  if(a.uniform==='split') {
+    r(25,34,8,7,trim)
+    r(27,37,3,2,shade)
   }
   for(const d of [-1,1]) {
     const up=happy||air&&p.vy>0
-    const x=d*(up?16:10)+(run?-stride*d:0)
-    const y=up?-23:sad?-10:-13
-    r(Math.min(d*7,x)-2,up?-19:-17,Math.abs(x-d*7)+5,5)
-    r(Math.min(d*7,x)-1,up?-18:-16,Math.abs(x-d*7)+3,3,cloth)
-    r(x-3,y-3,6,6)
-    r(x-2,y-2,4,4,shadow)
-    r(x-2,y-2,4,3,skin)
-    r(x-2,y-3,4,1,white)
+    const x=24+d*(up?17:12)+(run?-stride*d:0)
+    const y=up?29:sad?43:39
+    const shoulder=24+d*8
+    r(Math.min(shoulder,x)-3,up?32:34,Math.abs(x-shoulder)+6,6)
+    r(Math.min(shoulder,x)-2,up?33:35,Math.abs(x-shoulder)+4,4,cloth)
+    r(x-4,y-3,8,6)
+    r(x-3,y-4,6,8)
+    r(x-3,y-2,6,4,tint(skin,ink,.38))
+    r(x-2,y-1,5,4,skin)
+    r(x-2,y-2,2,2,tint(skin,white,.48))
+    r(x-3,y-3,6,1,trim)
+    r(x+d-1,y,3,2,tint(skin,ink,.34))
+    r(x+d-1,y-1,3,2,skin)
+    r(x+d-1,y-1,2,1,tint(skin,white,.48))
   }
-  face(r,a,shadow,happy,sad,t)
-  hairstyle(r,a,light,shine)
+  r(22,35,8,1,trim)
+  r(23,36,6,1,trim)
+  r(24,37,4,1,trim)
+  r(24,35,4,1,shade)
+  head(r,a,happy,sad,t)
+  hair(r,a)
   c.restore()
-}
-
-// A paleta original mantém os reflexos desenhados à mão na migração.
-function palette(a) {
-  const cloth=a.primaryColor.toLowerCase()
-  const skin=a.skinColor.toLowerCase()
-  const hair=a.hairColor.toLowerCase()
-  const mix=(hex,target,amount)=>'#'+hex.slice(1).match(/../g).map(v=>
-    Math.round(parseInt(v,16)*(1-amount)+target*amount).toString(16).padStart(2,'0')).join('')
-  return [
-    cloth==='#2165ff'?'#2736a5':cloth==='#ff3544'?'#ac1848':mix(cloth,20,.38),
-    cloth==='#2165ff'?'#55ddff':cloth==='#ff3544'?'#ff9562':mix(cloth,255,.45),
-    skin==='#ffbd74'?'#d66a50':skin==='#cf7346'?'#913744':mix(skin,16,.29),
-    hair==='#342b61'?'#55529a':hair==='#72243e'?'#c34936':mix(hair,255,.26)
-  ]
-}
-
-function face(r,a,shadow,happy,sad,t) {
-  const skin=a.skinColor
-  if(a.head==='square') {
-    r(-15,-42,30,25)
-    r(-14,-41,28,23,shadow)
-  }
-  // Rosto em três quartos, direção definida pela simulação.
-  r(-13,-43,27,24)
-  r(-16,-39,32,16)
-  r(-10,-22,22,5)
-  r(-7,-19,16,3)
-  r(-11,-40,23,20,shadow)
-  r(-8,-27,19,9,shadow)
-  r(-6,-38,20,15,skin)
-  r(-5,-25,17,5,skin)
-  r(-3,-21,12,2,skin)
-  r(-14,-29,7,7)
-  r(-13,-28,5,5,skin)
-  r(-12,-27,3,3,shadow)
-  r(-11,-31,3,5)
-  if(!['spiky','curly'].includes(a.hair)) {
-    r(-11,-42,23,7,shadow)
-    r(-6,-42,18,8,skin)
-    r(-4,-41,7,1,white)
-  }
-  eyes(r,a,shadow,happy,sad,t)
-  facialHair(r,a)
-  mouth(r,happy,sad,shadow)
-}
-
-function eyes(r,a,shadow,happy,sad,t) {
-  const skin=a.skinColor
-  for(const x of [-5,8]) {
-    const width=x<0?8:6
-    r(x,-31,width,7)
-    r(x,-30,width-1,6,white)
-    r(x+width-5,-30,4,6,a.eyeColor)
-    r(x+width-4,-29,1,2,white)
-    r(x,-23,4,1,shadow)
-    if(happy||sad||t%4.5>4.38) {
-      r(x,-31,width,7,skin)
-      r(x,-28,width,2)
-      if(happy) r(x+1,-29,width-2,2)
-    }
-    if(happy||sad) continue
-    if(a.eyes==='normal') r(x,-34,width,1)
-    if(a.eyes==='wide') {
-      r(x,-34,width,1)
-      r(x,-32,width,2,white)
-    }
-    if(a.eyes==='relaxed') {
-      r(x,-31,width,3,skin)
-      r(x,-28,width,1)
-    }
-    if(a.eyes==='angry') {
-      for(let k=0;k<width;k++) r(x+k,-34+Math.floor((x<0?k:width-k)/2),1,4)
-    }
-    if(a.eyes==='determined') {
-      r(x,-34,width,2)
-      r(x+(x<0?3:0),-33,width-3,2)
-      r(x+(x<0?6:0),-32,2,2)
-    }
-  }
-}
-
-function facialHair(r,{beard,beardColor:color}) {
-  if(beard==='none') return
-  if(beard==='mustache'||beard==='goatee') {
-    r(0,-24,10,2,color)
-    r(-1,-23,2,3,color)
-    r(9,-23,2,3,color)
-    if(beard==='mustache') return
-  } else {
-    r(-8,-25,4,6,color)
-    r(-6,-21,7,3,color)
-    r(10,-24,3,5,color)
-  }
-  const depth={trim:1,full:3,goatee:2,extended:6}[beard]
-  const x=beard==='goatee'?1:-5
-  r(x,-19,10-x,depth+1,color)
-  r(x+2,-18+depth,6-x,1)
-}
-
-function mouth(r,happy,sad,shadow) {
-  r(5,-26,2,2,shadow)
-  r(1,-22,8,2)
-  if(happy) {
-    r(2,-22,6,4)
-    r(3,-20,4,1,'#ff5978')
-  } else if(!sad) {
-    r(2,-22,6,1,white)
-    r(8,-23,2,2)
-  }
-}
-
-function hairstyle(r,a,light,shine) {
-  const {hair:style,hairColor:hair,primaryColor:cloth}=a
-  if(style==='bald') return
-  if(style==='curly') {
-    for(const [x,y] of [[-16,-44],[-11,-49],[-3,-51],[5,-49],[10,-45],[-17,-39]]) {
-      r(x,y+2,9,8)
-      r(x+2,y,6,12)
-      r(x+1,y+3,7,6,hair)
-      r(x+2,y+1,5,7,hair)
-      r(x+2,y+2,4,2,shine)
-    }
-    r(-14,-39,29,4,cloth)
-    r(-13,-39,28,2,white)
-    r(-17,-38,4,4,cloth)
-  } else if(style==='spiky') {
-    for(const [x,y,w] of [[-18,-41,8],[-16,-47,10],[-10,-50,11],[-2,-52,10],[6,-48,10]]) {
-      for(let j=0;j<10;j++) {
-        r(x+Math.floor(j/2),y+j,w,2)
-        r(x+2+Math.floor(j/2),y+j+2,w-3,2,hair)
-      }
-      r(x+4,y+3,4,2,shine)
-    }
-    r(-14,-41,27,5,hair)
-    r(-14,-38,8,7,hair)
-    r(-8,-38,4,5)
-    r(-4,-38,4,3)
-    r(-15,-34,4,2,light)
-  } else if(style==='mohawk') {
-    for(let x=-6;x<10;x+=4) {
-      r(x,-51,5,12)
-      r(x+1,-49,3,9,hair)
-      r(x+1,-48,2,4,shine)
-    }
-  } else {
-    const short=style==='short'
-    r(-14,short?-45:-47,28,short?7:10)
-    r(-13,short?-44:-46,26,short?5:8,hair)
-    r(-15,-41,7,short?7:11,hair)
-    r(-10,short?-43:-45,12,2,shine)
-    if(style==='swept') {
-      for(let i=0;i<7;i++) r(i*2-9,-41+Math.floor(i/2),6,4,hair)
-    } else if(!short) {
-      for(let x=-8;x<13;x+=5) r(x,-39,4,4,hair)
-    }
-  }
 }
 
 export function preview(canvas,character,animation='idle',facing=1,t=0) {
