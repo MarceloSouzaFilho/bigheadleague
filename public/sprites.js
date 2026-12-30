@@ -462,27 +462,4 @@ export function preview(canvas,character,animation='idle',facing=1,t=0) {
   player(c,p,0,t,scale,animation==='goal'?'goal':'')
 }
 
-export function football(c,x,y,s,angle) {
-  c.save()
-  c.translate(Math.round(x),Math.round(y))
-  c.scale(s,s)
-  const r=brush(c)
-  for(let i=-8;i<8;i++) {
-    const w=Math.round(Math.sqrt(64-(i+.5)**2))
-    r(-w,i,w*2,1)
-    if(Math.abs(i+.5)<7) {
-      r(1-w,i,w*2-2,1,'#a4b8e4')
-      if(i<5) r(1-w,i,w*2-3,1,white)
-    }
-  }
-  for(let i=0;i<5;i++) {
-    const a=angle+i*Math.PI*2/5
-    const px=Math.round(Math.cos(a)*6), py=Math.round(Math.sin(a)*6)
-    r(px-2,py-1,4,2)
-    r(px-1,py-2,2,4)
-    for(let j=2;j<6;j++) r(Math.floor(px*j/6),Math.floor(py*j/6),1,1,'#63729d')
-  }
-  r(-2,-2,4,4)
-  r(-1,-3,2,6)
-  c.restore()
-}
+export { football } from './ball.js'

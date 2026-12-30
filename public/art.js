@@ -4,6 +4,7 @@ import { config } from './config.js'
 
 const particles = []
 let previous
+let goalAt=-Infinity
 const colors=['#fffaf0','#ffcf33','#40ebff','#ff488b','#82ff65']
 
 function burst({type,x,y},t) {
@@ -26,10 +27,18 @@ function burst({type,x,y},t) {
 export function draw(c,game,t,events=[],menu=false,reducedMotion=false) {
   c.save()
   c.imageSmoothingEnabled=false
-  c.drawImage(stadium(menu),0,0,960,540)
-  if (previous!==game||menu||reducedMotion) particles.length=0
+  if (previous!==game||menu||reducedMotion) {
+    particles.length=0
+    goalAt=-Infinity
+  }
   previous=game
-  if (!menu&&!reducedMotion) for(const event of events) burst(event,t)
+  if (!menu&&!reducedMotion) for(const event of events) {
+    // O último gol pode chegar no mesmo passo do encerramento.
+    if(event.type==='goal') goalAt=t
+    burst(event,t)
+  }
+  const progress=(t-goalAt)/config.match.goalCelebrationDuration
+  c.drawImage(stadium(menu,progress),0,0,960,540)
   if(!game?.players?.[0]?.character||!game.players[1]?.character) {
     c.restore()
     return
@@ -52,7 +61,9 @@ export function draw(c,game,t,events=[],menu=false,reducedMotion=false) {
       mood=game.score[i]>game.score[1-i]?'win':'loss'
     player(c,players[i],i,reducedMotion?0:t+i*.17,scale,mood)
   }
-  football(c,b.x,b.y,menu?3:config.ball.radius/8,reducedMotion?0:b.x/18)
+  // Com cinco pontas, girar mais de 36° por quadro dá a impressão de giro invertido.
+  const angle=menu||reducedMotion?0:(b.x-config.arena.width/2)/(config.ball.radius*2.5)
+  football(c,b.x,b.y,menu?3:config.ball.radius/8,angle)
   for(let i=particles.length-1;i>=0;i--) {
     const p=particles[i], age=t-p.t
     if(age>=p.life||age<0) {

@@ -5,7 +5,7 @@ export const config = {
     kick: { min: .88, max: 1.12 },
     jump: { min: .85, max: 1.15 }
   },
-  match: { duration: 180, countdown: 3, restartCountdown: 1, goalCelebrationDuration: 1.4 },
+  match: { duration: 90, countdown: 3, restartCountdown: 1, goalCelebrationDuration: 1.4 },
   arena: { width: 960, floor: 464, goalDepth: 96, barY: 310, barRadius: 6, spawnX: 240, dropY: 290 },
   player: {
     moveSpeed: 315, acceleration: 2250, deceleration: 2850, airControl: .76,

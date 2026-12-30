@@ -4,7 +4,7 @@ import { readFile, writeFile, rename, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const types = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json' }
+const types = { html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', wav:'audio/wav' }
 const pages = new Map([
   ['/admin/index.html','admin/index.html'],
   ['/admin/characters','admin/index.html'],
@@ -89,6 +89,7 @@ export function localServer({root=import.meta.dirname, admin=false, debug=false}
       let file = admin && pages.get(path)
       if (!file && path === '/') file = 'public/index.html'
       if (!file && debug && path === '/debug.js') file = 'debug.js'
+      if (!file && /^\/sounds\/[a-z]+\.wav$/.test(path)) file = 'public'+path
       if (!file && /^\/[a-z][a-z0-9-]*\.(js|html|css|json)$/.test(path)) file = 'public'+path
       if (!file) return error(res,404,'File not found.')
       let data = await readFile(join(root,file))

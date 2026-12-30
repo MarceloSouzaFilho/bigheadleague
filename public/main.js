@@ -1,7 +1,7 @@
 import {createGame,step} from './engine.js'
 import {dt} from './config.js'
 import {draw} from './art.js'
-import {unlock,sound,mute} from './audio.js'
+import {unlock,sound,mute,stopAudio,running} from './audio.js'
 import {controls} from './input.js'
 import {label} from './type.js'
 import {words as w} from './words.js'
@@ -66,6 +66,7 @@ function choose() {
 }
 function begin(selection=ids) {
   if (!selection.every(id=>activeRoster.some(c=>c.id===id))) return choose()
+  stopAudio()
   game=createGame(undefined,resolvePair(catalog.data,selection))
   ids=[...selection]
   remember(ids)
@@ -88,6 +89,7 @@ function soundButton(parent) {
   node.setAttribute('aria-pressed',enabled)
 }
 function show(next,snapshot) {
+  if (mode==='result' && next!=='match') stopAudio()
   selectionView?.destroy()
   selectionView=undefined
   mode=next
@@ -179,8 +181,11 @@ function frame(now) {
   const events=[]
   const menu=mode==='home'||(mode==='help' && focusBeforeHelp==='home')
   if (mode==='match') {
+    const [left,right]=game.players
+    const x0=left.x, x1=right.x
     // Ignora atrasos longos para evitar uma rajada de ações após suspensão.
     accumulator+=Math.min(.1,delta)
+    const stepped=accumulator>=dt
     while (accumulator>=dt && mode==='match') {
       command=input.read()
       events.push(...step(game,command))
@@ -188,10 +193,13 @@ function frame(now) {
       elapsed+=dt
       if (game.phase==='ended') show('result')
     }
+    if (stepped)
+      running(game.phase==='playing' && ((left.grounded && x0!==left.x) || (right.grounded && x1!==right.x)))
     for (const event of events) {
-      sound(event.type)
+      // As reposições também emitem start, mas só a abertura recebe apito.
+      if (event.type!=='start' || !game.score.some(Boolean)) sound(event.type)
       if (event.type==='start') goUntil=elapsed+.45
-      if (event.type==='end' && game.score[0]!==game.score[1])
+      if (event.type==='end' && game.score[0]!==game.score[1] && !events.some(e=>e.type==='goal'))
         sound(game.score[0]>game.score[1]?'victory':'defeat')
     }
     hud()

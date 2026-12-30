@@ -1,11 +1,55 @@
 const scenes = new Map()
+const crowd=[]
+let stands, celebration, lastFrame
+
+function surface() {
+  const canvas=document.createElement('canvas')
+  canvas.width=480
+  canvas.height=270
+  return canvas
+}
+
+// A arquibancada e a câmera não se movem. Reutiliza duas superfícies em todas as festas.
+function cheering(progress) {
+  const frame=Math.floor(progress*20)
+  if(lastFrame===frame) return celebration
+  lastFrame=frame
+  const c=celebration.getContext('2d')
+  c.drawImage(stands,0,0)
+  for(const fan of crowd) {
+    const {x,y,shirt,skin,delay,end,height,rate,arm}=fan
+    const age=(frame+.5)/20-delay
+    const duration=end-delay
+    const active=age>=0&&age<duration
+    const wave=age*rate*Math.PI
+    const strength=Math.min(1,(duration-age)*5)
+    const lift=active?Math.round(Math.abs(Math.sin(wave))*height*strength):0
+    const top=y-lift
+    c.fillStyle=shirt
+    c.fillRect(x,top,3,4)
+    c.fillStyle=skin
+    c.fillRect(x+1,top-2,2,2)
+    if(active&&strength>.25) {
+      const reach=Math.sin(wave)>.15?3:2
+      if(arm!==1) c.fillRect(x-1,top-reach,1,reach+1)
+      if(arm!==2) c.fillRect(x+3,top-5+reach,1,6-reach)
+    }
+  }
+  foreground((x,y,w,h,color)=>{
+    c.fillStyle=color
+    c.fillRect(x,y,w,h)
+  },false)
+  return celebration
+}
 
 // A arena estática só é pintada uma vez para cada modo.
-export function stadium(menu) {
+export function stadium(menu,progress=0) {
+  if(!menu&&progress>0&&progress<1) {
+    if(!stands) stadium(false)
+    return cheering(progress)
+  }
   if (scenes.has(menu)) return scenes.get(menu)
-  const canvas = document.createElement('canvas')
-  canvas.width = 480
-  canvas.height = 270
+  const canvas = surface()
   const c = canvas.getContext('2d')
   let seed = 213
   const random = n => Math.floor(((seed = seed * 16807 % 2147483647) / 2147483647) * n)
@@ -71,6 +115,7 @@ export function stadium(menu) {
     r(x-28,39,56,31,'#fff6b72c')
   }
   const fans=['#7567bb','#40327c','#a16bba','#f5aa95','#63a5dd','#f46d8c']
+  const spectators=menu?[]:crowd
   for(let x=0;x<480;x+=4) {
     const y=146-Math.floor((x-240)**2/1350)
     r(x,y,4,206-y,'#30205c')
@@ -78,13 +123,11 @@ export function stadium(menu) {
     r(x,y+6,4,2,'#a465ac')
     for(let j=y+11;j<196;j+=6) {
       if (j>165&&j<174) continue
-      r(x,j,3,4,fans[random(fans.length)])
-      r(x+1,j-2,2,2,random(2)?'#ffbb92':'#bb75ac')
+      const shirt=fans[random(fans.length)]
+      const skin=random(2)?'#ffbb92':'#bb75ac'
+      spectators.push({x,y:j,shirt,skin})
     }
   }
-  r(0,167,480,6,'#30235c')
-  r(0,167,480,1,'#b490d5')
-  for(let i=0;i<480;i+=12) r(i,169,6,1,i<240?'#63d2ff':'#ff7d77')
   r(0,195,480,17,'#201941')
   r(0,195,480,1,'#efe0ff')
   for(let i=0;i<480;i+=40) {
@@ -106,6 +149,37 @@ export function stadium(menu) {
   r(0,260,480,3,'#11836a')
   r(0,263,480,7,'#12334e')
   for(let i=0;i<480;i+=5) r(i,263,4,random(4),'#116360')
+  if(!menu) {
+    stands=surface()
+    stands.getContext('2d').drawImage(canvas,0,0)
+    celebration=surface()
+    // Sorteio só na construção, após o gramado, sem consumir a semente do jogo.
+    for(const fan of spectators) {
+      fan.delay=random(18)/100
+      fan.end=.78+random(22)/100
+      fan.height=1+random(4)
+      fan.rate=3+random(4)
+      fan.arm=random(4)
+    }
+  }
+  for(const fan of spectators) {
+    r(fan.x,fan.y,3,4,fan.shirt)
+    r(fan.x+1,fan.y-2,2,2,fan.skin)
+  }
+  foreground(r,menu)
+  scenes.set(menu,canvas)
+  return canvas
+}
+
+function foreground(r,menu) {
+  r(0,167,480,6,'#30235c')
+  r(0,167,480,1,'#b490d5')
+  for(let i=0;i<480;i+=12) r(i,169,6,1,i<240?'#63d2ff':'#ff7d77')
+  r(0,195,480,4,'#201941')
+  r(0,195,480,1,'#efe0ff')
+  for(let i=0;i<480;i+=40) {
+    r(i,198,39,1,i<240?'#3d57ae':'#ae3e77')
+  }
   if (!menu) for(const x of [0,432]) {
     r(x,155,48,77,'#1a143c80')
     for(let i=x;i<x+48;i+=6) r(i,155,1,77,'#f7ecff99')
@@ -117,6 +191,4 @@ export function stadium(menu) {
     r(x?429:45,152,6,7,'white')
     r(x?430:46,153,4,5,x?'#ff385a':'#2873ff')
   }
-  scenes.set(menu,canvas)
-  return canvas
 }

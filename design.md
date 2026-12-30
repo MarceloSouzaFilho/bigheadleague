@@ -2,7 +2,7 @@
 
 ## Decisões de jogo
 
-Arcade lateral de uma arena. Ler o arco da bola, decidir entre proteger a meta e adiantar o salto, acertar o chute ou recuperar a posição. A escolha custa tempo no ar e intervalo até o próximo chute. Os dois atletas usam as mesmas regras, com valores definidos pelos [atributos individuais](characters.md). A linha de gol só vale quando a bola inteira passa sob a barra. Um gol no último passo entra no placar antes do resultado. O evento final prevalece sobre a celebração. Aos 180 segundos, 2–1, 0–1 e 1–1 levam respectivamente a Victory, Defeat e Draw. Todos oferecem revanche e saída.
+Arcade lateral de uma arena. Ler o arco da bola, decidir entre proteger a meta e adiantar o salto, acertar o chute ou recuperar a posição. A escolha custa tempo no ar e intervalo até o próximo chute. Os dois atletas usam as mesmas regras, com valores definidos pelos [atributos individuais](characters.md). A linha de gol só vale quando a bola inteira passa sob a barra. Um gol no último passo entra no placar antes do resultado. O evento final prevalece sobre a celebração. Aos 90 segundos, 2–1, 0–1 e 1–1 levam respectivamente a Victory, Defeat e Draw. Todos oferecem revanche e saída.
 
 ## Organização
 
@@ -10,8 +10,8 @@ Arcade lateral de uma arena. Ler o arco da bola, decidir entre proteger a meta e
 - input.js associa teclas e ponteiros por ID. ai.js emite os mesmos quatro comandos. A IA estima arco balístico curto sem rebotes, aplica erro com gerador determinístico e alterna ataque, recuperação, defesa, interceptação, salto e chute.
 - engine.js cria partidas por semente e avança countdown → playing → goal → countdown ou ended, emitindo eventos de impacto e fase. entities.js recria bola, jogadores e memória de IA em cada saída de bola. A pausa suspende os passos. Apenas os IDs da seleção são lembrados no navegador quando permitido.
 - physics.js integra jogadores, separa os corpos, resolve o impulso frontal uma vez, move a bola em subpassos, corrige penetração, restitui velocidade normal relativa, limita velocidade e valida gols. Cada subpasso percorre até um terço do raio por integração. Não há resolução contínua exata.
-- scenery.js armazena cenário em Canvas. sprites.js anima poses a partir de movimento, chute e resultado. art.js compõe em 960×540 e remove partículas expiradas. audio.js limita síntese local a 12 vozes iniciadas por gesto. Redução de movimento suprime partículas e animação decorativa.
-- O servidor local injeta debug.js só com --debug. O arquivo HTML único inclui os módulos públicos em um mapa de importação embutido. Hospedagem usa public sem etapa de build.
+- scenery.js armazena cenário em Canvas. sprites.js anima poses a partir de movimento, chute e resultado. art.js compõe em 960×540 e remove partículas expiradas. ball.js desenha a bola em 64 orientações. A arquibancada reage durante a comemoração. audio.js combina seis amostras pré-carregadas após interação e limita síntese local a 12 vozes iniciadas por gesto. Redução de movimento suprime partículas e animação decorativa.
+- O servidor local injeta debug.js só com --debug. O arquivo HTML único inclui os módulos públicos em um mapa de importação embutido. Hospedagem usa os arquivos versionados de public, excluindo sounds-raw/. Veja a [revisão da partida](match/review.md).
 
 ## Ajustes em public/config.js
 

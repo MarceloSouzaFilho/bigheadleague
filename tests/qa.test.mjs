@@ -10,11 +10,11 @@ function kickoff() {
   const game = createGame(17)
   for (let tick = 0; tick < 360; tick++) {
     assert.equal(game.phase, 'countdown')
-    assert.equal(game.time, 180)
+    assert.equal(game.time, 90)
     step(game, idle)
   }
   assert.equal(game.phase, 'playing')
-  assert.equal(game.time, 180)
+  assert.equal(game.time, 90)
   return game
 }
 
@@ -63,8 +63,8 @@ for (const sign of [-1, 1]) {
 for (const score of [[1, 0], [0, 1], [1, 1]]) {
   test('final score ' + score.join('-') + ' and clean restart', () => {
     const game = kickoff()
-    // Isola o encerramento mantendo a bola no centro durante os 180 segundos.
-    for (let i = 0; i < 21599; i++) {
+    // Isola o encerramento mantendo a bola no centro até o penúltimo passo.
+    for (let i = 0; i < 10799; i++) {
       Object.assign(game.ball, { x: 480, y: 150, vx: 0, vy: 0 })
       step(game, idle)
     }
@@ -79,7 +79,7 @@ for (const score of [[1, 0], [0, 1], [1, 1]]) {
     const fresh = createGame(17)
     assert.equal(fresh.phase, 'countdown')
     assert.deepEqual(fresh.score, [0, 0])
-    assert.equal(fresh.time, 180)
+    assert.equal(fresh.time, 90)
     assert.deepEqual(game.score, score)
   })
 }
@@ -134,7 +134,7 @@ test('full matches with stationary, pursuing and defensive opponents', t => {
         assert.ok(game.players[0].x < game.players[1].x)
       }
       assert.equal(game.phase, 'ended')
-      assert.equal(active, 21600)
+      assert.equal(active, 10800)
       assert.equal(goals, game.score[0] + game.score[1])
       scores.push(game.score.join('-'))
     }

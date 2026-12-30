@@ -96,3 +96,24 @@ test('local catalog isolation, validation, backup and restart', async t => {
   const fresh = await start(t,root,true)
   assert.deepEqual(await (await fetch(fresh+path)).json(),data)
 })
+
+test('match sounds are served as mono PCM and embedded intact offline', async t => {
+  const base=await start(t,undefined,false)
+  const html=await readFile(new URL('../Big-Head-League.html',import.meta.url),'utf8')
+  const clips=JSON.parse(html.match(/id="match-sounds">([^<]+)</)[1])
+  for (const name of ['start','end','kick','bar','run','goal']) {
+    const response=await fetch(base+'/sounds/'+name+'.wav')
+    assert.match(response.headers.get('content-type'),/^audio\/wav/)
+    const data=Buffer.from(await response.arrayBuffer())
+    assert.equal(clips[name],'data:audio/wav;base64,'+data.toString('base64'))
+    assert.equal(data.toString('ascii',0,4),'RIFF')
+    assert.equal(data.readUInt16LE(20),1)
+    assert.equal(data.readUInt16LE(22),1)
+    assert.equal(data.readUInt32LE(24),24000)
+    assert.equal(data.readUInt16LE(34),16)
+    assert.equal(data.readUInt32LE(40),data.length-44)
+    assert.equal(data.readInt16LE(44),0)
+    assert.equal(data.readInt16LE(data.length-2),0)
+  }
+  assert.equal((await fetch(base+'/sounds-raw/goal-crowd.mp3')).status,404)
+})
