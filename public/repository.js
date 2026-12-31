@@ -1,14 +1,19 @@
 import {validateCatalog} from './catalog.js'
 
+// A compressão na CDN pode transformar o ETag em um validador fraco.
+export function catalogVersion(response) {
+  return response.headers.get('X-Catalog-Version')??response.headers.get('etag')
+}
+
 async function read(name,version,path) {
   const embedded=document.getElementById('data-'+name)
   if (embedded) return {value:JSON.parse(embedded.textContent)}
   // O painel e o jogo compartilham o catálogo ao lado deste módulo.
   const headers=version?{'If-None-Match':version}:{}
   const response=await fetch(new URL(path??name+'.json',import.meta.url),{cache:'no-store',headers})
-  if (version && (response.status===304 || (response.ok && response.headers.get('etag')===version))) return null
+  if (version && (response.status===304 || (response.ok && catalogVersion(response)===version))) return null
   if (!response.ok) throw Error('Cannot load '+name)
-  return {value:await response.json(),version:response.headers.get('etag')}
+  return {value:await response.json(),version:catalogVersion(response)}
 }
 
 export const catalogChannel='big-head-league.catalog.v1'

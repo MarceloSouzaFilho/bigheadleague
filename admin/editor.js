@@ -1,4 +1,4 @@
-import {loadCatalog,catalogChannel} from '/repository.js'
+import {loadCatalog,catalogChannel,catalogVersion} from '/repository.js'
 import {validateCatalog} from '/catalog.js'
 import {preview} from '/sprites.js'
 
@@ -56,7 +56,7 @@ async function save(next) {
     if(response.status===401) throw Error('Session expired. Open Character Studio in another tab to sign in, then retry.')
     if(!response.ok) throw Error(result.error)
     data=result
-    version=response.headers.get('etag')
+    version=catalogVersion(response)
     updates?.postMessage(version)
     closeEditor()
   } catch(error) {

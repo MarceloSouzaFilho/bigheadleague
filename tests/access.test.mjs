@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {catalogVersion} from '../public/repository.js'
 import {gateway} from '../lib/routes.js'
 import {SignJWT} from 'jose'
 
@@ -52,14 +53,21 @@ test('owner can edit, with origin, size, validation and version checks',async()=
   assert.match(logged.headers['Set-Cookie'][1],/Secure; HttpOnly; Path=\/; SameSite=Lax/)
   for(const a of ['studio','css','js'])assert.equal((await call(a,cookie)).statusCode,200)
   const current=await call('catalog',cookie)
+  const headers=new Headers(current.headers)
+  headers.set('etag','W/'+current.headers.ETag)
+  const version=catalogVersion({headers})
+  assert.equal(version,current.headers.ETag)
   const body=JSON.parse(current.data)
   assert.equal(body.characters.at(-1).active,false)
-  const write=(data,h={})=>call('catalog',cookie,'PUT',data,{'if-match':current.headers.ETag,...h})
+  const write=(data,h={})=>call('catalog',cookie,'PUT',data,{'if-match':version,...h})
   assert.equal((await write(body,{origin:'https://other.test'})).statusCode,403)
   assert.equal((await write(body,{'content-length':'1048577'})).statusCode,413)
   assert.equal((await write({})).statusCode,400)
   body.characters.at(-1).active=true
-  assert.equal((await write(body)).statusCode,200)
+  const saved=await write(body)
+  assert.equal(saved.statusCode,200)
+  assert.equal(saved.headers['X-Catalog-Version'],saved.headers.ETag)
+  assert.notEqual(saved.headers['X-Catalog-Version'],version)
   assert.equal((await write(body)).statusCode,412)
   assert.deepEqual(JSON.parse((await call('players')).data),body)
   assert.match((await call('logout',cookie,'POST')).headers['Set-Cookie'][0],/Max-Age=0/)
