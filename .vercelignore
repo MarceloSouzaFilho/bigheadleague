@@ -1,0 +1,17 @@
+readme/
+node_modules/
+.vercel/
+dist/
+dist-*/
+.env*
+public/sounds-raw/
+*.bak
+*.tmp
+art/
+match/
+tests/
+*.md
+Big-Head-League.html
+debug.js
+offline.js
+server.js
