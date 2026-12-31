@@ -70,5 +70,9 @@ test('owner can edit, with origin, size, validation and version checks',async()=
   assert.notEqual(saved.headers['X-Catalog-Version'],version)
   assert.equal((await write(body)).statusCode,412)
   assert.deepEqual(JSON.parse((await call('players')).data),body)
+  assert.match((await call('studio',cookie)).data.toString(),/<meta name="referrer" content="same-origin">/)
+  for(const origin of ['null','https://other.test']){
+    assert.equal((await call('logout',cookie,'POST',null,{origin})).statusCode,403)
+  }
   assert.match((await call('logout',cookie,'POST')).headers['Set-Cookie'][0],/Max-Age=0/)
 })
