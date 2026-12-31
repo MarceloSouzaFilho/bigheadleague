@@ -3,7 +3,11 @@ import {validateCatalog} from '/catalog.js'
 import {preview} from '/sprites.js'
 
 const $=s=>document.querySelector(s)
-const form=$('form'), list=$('#list'), notice=$('#notice')
+const online=location.protocol==='https:'
+const endpoint=online?'/admin/catalog':'/characters.json'
+$('#logout').hidden=!online
+if(online) $('#list .bar small').textContent='PRIVATE CATALOG'
+const form=$('main form'), list=$('#list'), notice=$('#notice')
 const skills=['speed','kick','jump']
 const colors={
   skinColor:'#ffbd74',eyeColor:'#191433',hairColor:'#342b61',beardColor:'#342b61',
@@ -44,11 +48,12 @@ async function save(next) {
   $('main').inert=true
   try {
     validateCatalog(next,components)
-    const response=await fetch('/characters.json',{
+    const response=await fetch(endpoint,{
       method:'PUT',headers:{'Content-Type':'application/json','If-Match':version},
       body:JSON.stringify(next)
     })
     const result=await response.json()
+    if(response.status===401) throw Error('Session expired. Open Character Studio in another tab to sign in, then retry.')
     if(!response.ok) throw Error(result.error)
     data=result
     version=response.headers.get('etag')
@@ -222,7 +227,7 @@ file.onchange=async()=>{
 }
 list.inert=true
 try {
-  ;({data,components,version}=await loadCatalog())
+  ;({data,components,version}=await loadCatalog(online?endpoint:undefined))
   const presets=add(document.body,'datalist')
   presets.id='swatches'
   for(const color of new Set([...Object.values(colors),'#ff3544','#cf7346','#913744','#ffda39','#5cedad','#982bba','#101010','#ffffff']))

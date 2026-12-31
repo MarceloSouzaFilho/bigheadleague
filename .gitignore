@@ -2,3 +2,9 @@
 /characters.json.bak
 /characters.json.*.tmp
 /public/sounds-raw/
+
+/node_modules/
+/.vercel/
+/dist/
+/dist-*/
+.env*

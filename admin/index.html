@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
 </head>
 <body>
-  <header><strong>BIG HEAD <em>LEAGUE</em></strong><a href="/" target="_blank" rel="noopener">Play game ↗</a></header>
+  <header><strong>BIG HEAD <em>LEAGUE</em></strong><a href="/" target="_blank" rel="noopener">Play game ↗</a><form id="logout" hidden method="post" action="/admin/logout"><button>Sign out</button></form></header>
   <main>
     <p id="notice" role="status"></p>
     <section id="setup" class="filters">
@@ -63,7 +63,7 @@
         document.querySelector('#setup').hidden=true
         document.querySelector('#list').hidden=false
       } catch {
-        document.querySelector('#notice').textContent='Editor unavailable. Check the local server.'
+        document.querySelector('#notice').textContent='Editor unavailable. Sign in again or check the server.'
       }
     }
   </script>

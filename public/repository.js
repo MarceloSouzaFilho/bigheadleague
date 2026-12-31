@@ -1,11 +1,11 @@
 import {validateCatalog} from './catalog.js'
 
-async function read(name,version) {
+async function read(name,version,path) {
   const embedded=document.getElementById('data-'+name)
   if (embedded) return {value:JSON.parse(embedded.textContent)}
   // O painel e o jogo compartilham o catálogo ao lado deste módulo.
   const headers=version?{'If-None-Match':version}:{}
-  const response=await fetch(new URL(name+'.json',import.meta.url),{cache:'no-store',headers})
+  const response=await fetch(new URL(path??name+'.json',import.meta.url),{cache:'no-store',headers})
   if (version && (response.status===304 || (response.ok && response.headers.get('etag')===version))) return null
   if (!response.ok) throw Error('Cannot load '+name)
   return {value:await response.json(),version:response.headers.get('etag')}
@@ -14,7 +14,8 @@ async function read(name,version) {
 export const catalogChannel='big-head-league.catalog.v1'
 
 export function watchCatalog(initial,onChange) {
-  if (!['localhost','127.0.0.1'].includes(location.hostname) || location.protocol==='file:') return
+  if(location.protocol==='file:') return
+  const local=['localhost','127.0.0.1'].includes(location.hostname)
   let current=initial, busy=false, pending=false
   async function refresh() {
     // Uma gravação durante a leitura exige uma nova consulta depois da resposta.
@@ -46,11 +47,11 @@ export function watchCatalog(initial,onChange) {
   const visible=()=>{if(!document.hidden) refresh()}
   document.addEventListener('visibilitychange',visible)
   // Portas diferentes não compartilham BroadcastChannel.
-  setInterval(visible,1500)
+  setInterval(visible,local?1500:60000)
 }
 
-export async function loadCatalog() {
-  const [{value:data,version},{value:components}]=await Promise.all([read('characters'),read('components')])
+export async function loadCatalog(path) {
+  const [{value:data,version},{value:components}]=await Promise.all([read('characters',undefined,path),read('components')])
   validateCatalog(data,components)
   return {data,components,version}
 }

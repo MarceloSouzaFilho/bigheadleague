@@ -1,0 +1,74 @@
+{
+  "framework": null,
+  "buildCommand": "node build.js",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/gateway.js": {
+      "includeFiles": "{admin/**,public/characters.json,public/components.json}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/admin/characters",
+      "destination": "/api/gateway?action=studio"
+    },
+    {
+      "source": "/admin/index.html",
+      "destination": "/api/gateway?action=studio"
+    },
+    {
+      "source": "/admin/editor.css",
+      "destination": "/api/gateway?action=css"
+    },
+    {
+      "source": "/admin/editor.js",
+      "destination": "/api/gateway?action=js"
+    },
+    {
+      "source": "/admin/login",
+      "destination": "/api/gateway?action=login"
+    },
+    {
+      "source": "/admin/callback",
+      "destination": "/api/gateway?action=callback"
+    },
+    {
+      "source": "/admin/logout",
+      "destination": "/api/gateway?action=logout"
+    },
+    {
+      "source": "/admin/catalog",
+      "destination": "/api/gateway?action=catalog"
+    },
+    {
+      "source": "/characters.json",
+      "destination": "/api/gateway?action=players"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "/admin/characters",
+      "permanent": false
+    }
+  ]
+}
